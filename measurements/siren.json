@@ -1,0 +1,15 @@
+{
+  "source": "https://static.data.gouv.fr/resources/base-sirene-des-entreprises-et-de-leurs-etablissements-siren-siret/20260901-084858/stock-stockunitelegale-parquet.parquet",
+  "colonne": "siren",
+  "lignes_annoncees_par_le_fichier": 30020346,
+  "lignes_lues": 30020346,
+  "valeurs_nulles": 0,
+  "forme_invalide": 0,
+  "valeurs_testees": 30020346,
+  "valeurs_distinctes": 30020346,
+  "luhn_standard_passe": 30020346,
+  "luhn_standard_echoue": 0,
+  "luhn_variante_inversee_passe": 2883427,
+  "echecs_nombre_de_siren_distincts": 0,
+  "echecs_par_siren_top10": []
+}

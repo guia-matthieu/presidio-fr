@@ -1,0 +1,34 @@
+{
+  "source": "https://static.data.gouv.fr/resources/base-sirene-des-entreprises-et-de-leurs-etablissements-siren-siret/20260901-090503/stock-stocketablissement-parquet.parquet",
+  "colonne": "siret",
+  "lignes_annoncees_par_le_fichier": 44064115,
+  "lignes_lues": 44064115,
+  "valeurs_nulles": 0,
+  "forme_invalide": 0,
+  "valeurs_testees": 44064115,
+  "valeurs_distinctes": 44064115,
+  "luhn_standard_passe": 44051060,
+  "luhn_standard_echoue": 13055,
+  "luhn_variante_inversee_passe": 4407775,
+  "echecs_nombre_de_siren_distincts": 2,
+  "echecs_par_siren_top10": [
+    {
+      "siren": "356000000",
+      "echecs": 13054
+    },
+    {
+      "siren": "582090452",
+      "echecs": 1
+    }
+  ],
+  "la_poste": {
+    "etablissements": 13130,
+    "passent_luhn": 76,
+    "somme_des_chiffres_multiple_de_5": 13089,
+    "passent_luhn_ou_multiple_de_5": 13130,
+    "ne_passent_ni_l_un_ni_l_autre": 0
+  },
+  "echecs_hors_la_poste": 1,
+  "siren_prefixe_passe_luhn": 44064115,
+  "siren_prefixe_echoue_luhn": 0
+}
