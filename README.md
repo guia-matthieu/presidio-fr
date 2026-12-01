@@ -14,7 +14,7 @@ Every rule comes from an official text or from a measurement: see [measurements]
 ## Install
 
 ```
-pip install git+https://github.com/guia-matthieu/presidio-fr
+pip install presidio-fr
 python -m spacy download fr_core_news_sm
 ```
 
