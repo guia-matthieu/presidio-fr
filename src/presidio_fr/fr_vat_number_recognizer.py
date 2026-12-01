@@ -4,7 +4,10 @@ import re
 
 from presidio_analyzer import Pattern, PatternRecognizer
 
-_SEP = r"[   ]"
+from ._luhn import luhn_valid
+
+_SEP = r"[ \u00a0\u202f]"
+_MIXED_KEY = r"(?:[0-9][A-Z]|[A-Z][0-9])"
 _SIREN = rf"(?:[0-9]{{9}}|[0-9]{{3}}{_SEP}[0-9]{{3}}{_SEP}[0-9]{{3}})"
 
 
@@ -18,8 +21,12 @@ class FrVatNumberRecognizer(PatternRecognizer):
     Numeric keys follow ``(12 + 3 * (SIREN mod 97)) mod 97``. No official French
     text publishing this formula was found; it is established by measurement
     (see measurements/README.md). A numeric key that departs from it is
-    discarded. Keys with letters are kept: no rule was found for them. The
-    SIREN part is not required to pass Luhn, as Monaco numbers do not.
+    discarded. With a numeric key the SIREN part is not required to pass Luhn,
+    as Monaco numbers do not.
+
+    No rule was found for keys with letters. To tell them from words ("free",
+    "FRET 120 027 016"), they must be in upper case, the SIREN part must pass
+    Luhn, and a key of two letters is accepted in the compact form only.
 
     The checks only discard candidates; a pass leaves the pattern score
     unchanged.
@@ -41,15 +48,19 @@ class FrVatNumberRecognizer(PatternRecognizer):
         Pattern("FR VAT (medium)", r"\bFR[0-9A-Z]{2}[0-9]{9}\b", 0.4),
         Pattern(
             "FR VAT spaced (medium)",
-            # Upper case only: "FR le 120027016" is not a VAT number
-            rf"\b(?-i:FR(?:{_SEP}[0-9A-Z]{{2}}{_SEP}?{_SIREN}"
-            rf"|[0-9A-Z]{{2}}{_SEP}{_SIREN}))\b",
+            rf"\bFR(?:{_SEP}[0-9]{{2}}{_SEP}?{_SIREN}|[0-9]{{2}}{_SEP}{_SIREN}"
+            rf"|[0-9]{{5}}{_SEP}[0-9]{{3}}{_SEP}[0-9]{{3}})\b",
+            0.3,
+        ),
+        Pattern(
+            "FR VAT spaced, key with a letter (medium)",
+            rf"\b(?-i:FR(?:{_SEP}{_MIXED_KEY}{_SEP}?|{_MIXED_KEY}{_SEP}){_SIREN})\b",
             0.3,
         ),
     ]
 
     # Not "vat" alone: context matches substrings ("private", "elevator")
-    CONTEXT = ["tva", "intracommunautaire", "vat number", "vat id"]
+    CONTEXT = ["tva", "intracommunautaire"]
 
     def __init__(
         self,
@@ -76,8 +87,10 @@ class FrVatNumberRecognizer(PatternRecognizer):
         :param pattern_text: Text detected as pattern by regex
         :return: True if invalidated
         """
-        compact = re.sub(_SEP, "", pattern_text).upper()
+        compact = re.sub(_SEP, "", pattern_text)
         key, siren = compact[2:4], compact[4:]
         if siren == "000000000":
             return True
-        return key.isdigit() and int(key) != (12 + 3 * (int(siren) % 97)) % 97
+        if key.isdigit():
+            return int(key) != (12 + 3 * (int(siren) % 97)) % 97
+        return not compact.isupper() or not luhn_valid(siren)

@@ -4,6 +4,12 @@ from presidio_analyzer import Pattern, PatternRecognizer
 
 from ._luhn import luhn_valid
 
+_SIREN = r"[0-9]{3}[ \u00a0\u202f]?[0-9]{3}[ \u00a0\u202f]?[0-9]{3}"
+# Patterns, not context words: context matches substrings ("parcs")
+_RCS = r"\bR(?:CS|\.C\.S)\b"
+_AFTER_RCS = rf"(?<={_RCS}\.?[^0-9\n,;]{{1,40}})"
+_BEFORE_RCS = rf"(?=[\s(]{{1,2}}{_RCS})"
+
 
 class FrSirenRecognizer(PatternRecognizer):
     """Recognize French SIREN numbers using regex + Luhn checksum.
@@ -15,6 +21,9 @@ class FrSirenRecognizer(PatternRecognizer):
     Format: DDDDDDDDD or DDD DDD DDD, in ASCII digits. The separator may be a
     space, a no-break space (U+00A0) or a narrow no-break space (U+202F), as
     produced by French typography.
+
+    A number right after or before the trade register label ("RCS Paris 552
+    049 447", "552 049 447 RCS Paris") gets a higher score.
 
     The first 9 digits of a spaced SIRET are a SIREN and are reported as such,
     next to the FR_SIRET result of FrSiretRecognizer.
@@ -45,6 +54,8 @@ class FrSirenRecognizer(PatternRecognizer):
             r"\b[0-9]{3}[ \u00a0\u202f][0-9]{3}[ \u00a0\u202f][0-9]{3}\b",
             0.1,
         ),
+        Pattern("SIREN after RCS (medium)", rf"\b{_AFTER_RCS}{_SIREN}\b", 0.4),
+        Pattern("SIREN before RCS (medium)", rf"\b{_SIREN}\b{_BEFORE_RCS}", 0.4),
     ]
 
     CONTEXT = ["siren"]

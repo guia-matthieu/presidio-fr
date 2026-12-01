@@ -23,6 +23,12 @@ def test_add_recognizers_adds_the_four_for_each_language():
     assert {r.country_code() for r in registry.recognizers} == {"fr"}
 
 
+def test_a_single_language_may_be_given_as_a_string():
+    registry = RecognizerRegistry(supported_languages=["fr"])
+    presidio_fr.add_recognizers(registry, languages="fr")
+    assert [r.supported_language for r in registry.recognizers] == ["fr"] * 4
+
+
 def test_yaml_registry_finds_them_once_the_package_is_imported():
     registry = RecognizerRegistryProvider(
         registry_configuration={
@@ -59,6 +65,9 @@ def engine():
         ("Numéro de TVA : FR85120027016", "FR_VAT_NUMBER", 0.75),
         ("N° intracommunautaire FR85120027016", "FR_VAT_NUMBER", 0.75),
         ("RNA W2A1000000", "FR_RNA", 0.75),
+        ("Le journal W2A1000000", "FR_RNA", 0.4),
+        ("La gouvernance W2A1000000", "FR_RNA", 0.4),
+        ("RCS Paris 552 049 447", "FR_SIREN", 0.4),
         ("Association W2A1000000", "FR_RNA", 0.75),
         ("Les associations W2A1000000", "FR_RNA", 0.75),
     ],

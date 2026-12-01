@@ -22,6 +22,13 @@ def recognizer():
         # Alsace-Moselle: 159 numbers in the register
         ("W671000000", [(0, 10, 0.4)]),
         ("Association W2A1000000, Ajaccio", [(12, 22, 0.4)]),
+        # The label right before the number; "rna" inside a word is not a label
+        ("RNA W2A1000000", [(4, 14, 0.75)]),
+        ("RNA : W2A1000000", [(6, 16, 0.75)]),
+        ("RNA n° W2A1000000", [(7, 17, 0.75)]),
+        ("n° RNA\u00a0: W2A1000000", [(9, 19, 0.75)]),
+        ("numéro RNA (W2A1000000)", [(12, 22, 0.75)]),
+        ("journal W2A1000000", [(8, 18, 0.4)]),
         # Prefixes absent from the register
         ("W001000000", []),
         ("W2C1000000", []),

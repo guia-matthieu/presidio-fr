@@ -2,6 +2,10 @@
 
 from presidio_analyzer import Pattern, PatternRecognizer
 
+_RNA = r"W(?:0[1-9]|1[0-9]|2[1-9AB]|[3-8][0-9]|9[0-5]|9[CFGJMNPRST])[0-9]{7}\b"
+# A pattern, not a context word: context matches substrings ("journal")
+_LABEL = r"(?<=\bRNA(?:\W{1,3}(?:n°|no|numéro))?\W{1,3})"
+
 
 class FrRnaRecognizer(PatternRecognizer):
     """Recognize RNA numbers, the identifiers of French associations.
@@ -28,14 +32,11 @@ class FrRnaRecognizer(PatternRecognizer):
     COUNTRY_CODE = "fr"
 
     PATTERNS = [
-        Pattern(
-            "RNA (medium)",
-            r"\bW(?:0[1-9]|1[0-9]|2[1-9AB]|[3-8][0-9]|9[0-5]|9[CFGJMNPRST])[0-9]{7}\b",
-            0.4,
-        ),
+        Pattern("RNA (medium)", rf"\b{_RNA}", 0.4),
+        Pattern("RNA labelled (strong)", rf"\b{_LABEL}{_RNA}", 0.75),
     ]
 
-    CONTEXT = ["rna", "association"]
+    CONTEXT = ["association"]
 
     def __init__(
         self,

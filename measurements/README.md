@@ -35,6 +35,8 @@ The numbers are declared, not certified. Every deviation was checked against VIE
 | Key with letters | 5 of 13 |
 | Follows the formula, SIREN fails Luhn | 2 of 5 (both start with 000, Monaco) |
 
+`FrVatNumberRecognizer` 0.1.1 discards 53 of the 147,680 numbers: the 48 above and 5 of the 8 invalid keys with letters. It keeps the 5 valid keys with letters.
+
 Formula: `(12 + 3 * (SIREN mod 97)) mod 97`.
 
 ## RNA

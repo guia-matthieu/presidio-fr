@@ -19,9 +19,11 @@ __all__ = [
 
 
 def add_recognizers(
-    registry: RecognizerRegistry, languages: Iterable[str] = ("fr",)
+    registry: RecognizerRegistry, languages: str | Iterable[str] = ("fr",)
 ) -> None:
     """Add the four recognizers to a registry, once per language."""
+    if isinstance(languages, str):
+        languages = (languages,)
     for language in languages:
         for recognizer in (
             FrSirenRecognizer,

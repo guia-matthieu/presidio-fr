@@ -8,8 +8,10 @@ Ne produit que des comptages agrégés. Les identifiants eux-mêmes ne sont ni
 affichés (hors préfixe SIREN des familles d'échec) ni versionnés.
 
 Usage :
-    uv run --with duckdb --with numpy --with pyarrow python sirene.py etab
-    uv run --with duckdb --with numpy --with pyarrow python sirene.py ul
+    uv run --with duckdb --with numpy --with pyarrow python sirene.py etab CACHE
+    uv run --with duckdb --with numpy --with pyarrow python sirene.py ul CACHE
+
+CACHE : dossier existant où la colonne lue est gardée.
 """
 
 import json
@@ -26,7 +28,11 @@ BASE = (
     "base-sirene-des-entreprises-et-de-leurs-etablissements-siren-siret/"
 )
 SOURCES = {
-    "etab": (BASE + "20260901-090503/stock-stocketablissement-parquet.parquet", "siret", 14),
+    "etab": (
+        BASE + "20260901-090503/stock-stocketablissement-parquet.parquet",
+        "siret",
+        14,
+    ),
     "ul": (BASE + "20260901-084858/stock-stockunitelegale-parquet.parquet", "siren", 9),
 }
 LA_POSTE_SIREN = 356000000

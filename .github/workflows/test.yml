@@ -1,0 +1,35 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.10"
+            presidio: "2.2.365"
+          - python: "3.12"
+            presidio: "2.2.366"
+          - python: "3.13"
+            presidio: ""
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: Install
+        run: |
+          uv venv --python ${{ matrix.python }}
+          uv pip install . "presidio-analyzer${{ matrix.presidio && format('=={0}', matrix.presidio) }}" pytest ruff
+          uv pip install https://github.com/explosion/spacy-models/releases/download/fr_core_news_sm-3.8.0/fr_core_news_sm-3.8.0-py3-none-any.whl
+      - run: uv run --no-project ruff check .
+      - run: uv run --no-project pytest -rs

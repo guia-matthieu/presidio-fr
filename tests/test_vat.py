@@ -22,7 +22,7 @@ def recognizer():
         ("FR 85 120027016", [(0, 15, 0.3)]),
         ("FR 85 120 027 016", [(0, 17, 0.3)]),
         ("FR85 120 027 016", [(0, 16, 0.3)]),
-        ("FR 85 120 027 016", [(0, 17, 0.3)]),
+        ("FR\u00a085\u202f120\u00a0027\u00a0016", [(0, 17, 0.3)]),
         ("TVA : FR85120027016.", [(6, 19, 0.4)]),
         # Numeric key that departs from the formula
         ("FR86120027016", []),
@@ -31,12 +31,32 @@ def recognizer():
         ("FR12000000000", []),
         # Right key, Luhn failure: kept, Monaco numbers have this form
         ("FR15000000001", [(0, 13, 0.4)]),
-        # Key with letters: no published rule, kept
+        # Numeric key, other groupings and cases
+        ("FR85120 027 016", [(0, 15, 0.3)]),
+        ("FR85120\u00a0027\u202f016", [(0, 15, 0.3)]),
+        ("fr 85 120027016", [(0, 15, 0.3)]),
+        ("FR86120 027 016", []),
+        # Key with letters: upper case, SIREN passing Luhn
         ("FRXX120027016", [(0, 13, 0.4)]),
         ("FR0A120027016", [(0, 13, 0.4)]),
-        ("FR XX 120027016", [(0, 15, 0.3)]),
-        # A lower-case word is not a key
+        ("FR 0A 120027016", [(0, 15, 0.3)]),
+        ("FR0A 120 027 016", [(0, 16, 0.3)]),
+        ("FRXX123456789", []),
+        ("FR0A123456789", []),
+        ("fr0a120027016", []),
+        # Words are not keys
+        ("free123456789", []),
+        ("free120027016", []),
+        ("from202611301", []),
+        ("FREE 123456789", []),
+        ("FROM 120027016", []),
+        ("FRET 120 027 016", []),
+        ("FR XX 120027016", []),
+        ("FR LE 120027016", []),
+        ("FR AU 120027016", []),
         ("FR le 120027016", []),
+        # Known limit: a compact upper-case word with a SIREN passing Luhn
+        ("FRET120027016", [(0, 13, 0.4)]),
         # IBAN and lookalikes
         ("FR7630006000011234567890189", []),
         ("FR76 3000 6000 0112 3456 7890 189", []),
